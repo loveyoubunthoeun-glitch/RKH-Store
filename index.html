@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RKH Store - Professional T-Shirt Store</title>
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class' // Enable class-based dark mode
+        }
+    </script>
+
+    <!-- Load Google Fonts: Inter (English) and Hanuman (Khmer) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <!-- Load jQuery (required for Telegram sender) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- 
+      Theme Initialization Script:
+      This runs first to prevent a "flash" of the wrong theme.
+      It checks local storage and the user's system preference.
+    -->
+    <script>
+        // On page load, check for saved theme and apply it
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <!-- Custom Styles -->
+    <style>
+        /* Apply Inter as the default font */
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Apply Hanuman when the lang="km" attribute is set */
+        
+        html[lang="km"] body {
+            font-family: 'Hanuman', 'Inter', sans-serif;
+        }
+        /* Custom class for active nav link */
+        
+        .nav-link-active {
+            @apply text-gray-900 border-b-2 border-gray-900 dark: text-white dark: border-white;
+        }
+        /* Custom class for inactive nav link */
+        
+        .nav-link {
+            @apply text-gray-500 hover: text-gray-900 dark: text-gray-400 dark: hover: text-white;
+        }
+        /* Page transition (simple fade) */
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        /* Ensure icons are sized correctly */
+        
+        .lucide-icon {
+            width: 24px;
+            height: 24px;
+            stroke-width: 2;
+        }
+        /* Custom modal for alerts */
+        
+        #alert-modal {
+            transition: opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 dark:bg-gray-900">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 bg-white shadow-md dark:bg-gray-800 dark:border-b dark:border-gray-700">
+        <nav class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex h-16 items-center justify-between">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="#" onclick="navigate('home')" class="text-2xl font-bold text-gray-900 dark:text-white">
+                        RKH Store
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex md:items-center md:space-x-8">
+                    <a href="#" class="nav-link nav-link-active" data-nav="home" data-i18n="navHome" onclick="navigate('home', this)">Home</a>
+                    <a href="#" class="nav-link" data-nav="men" data-i18n="navMen" onclick="navigate('products', this, 'men')">Men</a>
+                    <a href="#" class="nav-link" data-nav="women" data-i18n="navWomen" onclick="navigate('products', this, 'women')">Women</a>
+                    <a href="#" class="nav-link" data-nav="new" data-i18n="navNew" onclick="navigate('products', this, 'new')">New Arrivals</a>
+                    <a href="#" class="nav-link" data-nav="sale" data-i18n="navSale" onclick="navigate('products', this, 'sale')">Sale</a>
+                </div>
+
+                <!-- Icons & Language -->
+                <div class="flex items-center space-x-4">
+                    <!-- Language Switcher -->
+                    <button id="lang-switcher" class="rounded-lg p-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">
+                        <span class="lang-en-text">EN</span> / <span class="lang-km-text font-bold text-gray-400 dark:text-gray-500">ខ្មែរ</span>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button id="theme-toggle" class="rounded-full p-1 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
+                        <span id="theme-icon-sun" class="lucide-icon hidden" data-lucide="sun"></span>
+                        <span id="theme-icon-moon" class="lucide-icon hidden" data-lucide="moon"></span>
+                    </button>
+
+                    <!-- Cart -->
+                    <button class="relative rounded-full p-1 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white" onclick="navigate('cart', this)">
+                        <span data-lucide="shopping-bag" class="lucide-icon"></span>
+                        <span id="cart-count" class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gray-900 text-xs font-medium text-white dark:bg-white dark:text-gray-900">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <div class="md:hidden">
+                        <button id="mobile-menu-button" class="rounded-lg p-2 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
+                            <span data-lucide="menu" class="lucide-icon"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden shadow-lg dark:bg-gray-800">
+            <div class="space-y-1 px-2 pt-2 pb-3">
+                <a href="#" class="block rounded-lg px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" data-i18n="navHome" onclick="navigate('home', this)">Home</a>
+                <a href="#" class="block rounded-lg px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" data-i18n="navMen" onclick="navigate('products', this, 'men')">Men</a>
+                <a href="#" class="block rounded-lg px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" data-i18n="navWomen" onclick="navigate('products', this, 'women')">Women</a>
+                <a href="#" class="block rounded-lg px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" data-i18n="navNew" onclick="navigate('products', this, 'new')">New Arrivals</a>
+                <a href="#" class="block rounded-lg px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" data-i18n="navSale" onclick="navigate('products', this, 'sale')">Sale</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- HOME PAGE -->
+        <div id="page-home" class="page active">
+            <!-- Hero Section -->
+            <section class="mb-16 rounded-lg bg-gray-900 text-white dark:bg-black shadow-xl overflow-hidden">
+                <div class="flex flex-col md:flex-row">
+                    <div class="md:w-1/2 p-8 md:p-16 flex flex-col justify-center">
+                        <h1 class="text-4xl md:text-5xl font-bold mb-4" data-i18n="heroTitle">Style That Speaks</h1>
+                        <p class="text-lg text-gray-300 dark:text-gray-400 mb-8" data-i18n="heroSubtitle">Discover our new collection of premium T-shirts. Crafted for comfort, designed for life.</p>
+                        <div class="flex space-x-4">
+                            <button class="bg-white text-gray-900 font-bold py-3 px-6 rounded-lg transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-300" data-i18n="heroCta" onclick="navigate('products', null, 'new')">Shop New Arrivals</button>
+                        </div>
+                    </div>
+                    <!-- Hero Image -->
+                    <div id="hero-image-container" class="md:w-1/2 h-64 md:h-auto" style="background-image: url('Logo RKH.jpg-0305a0ac-5eb0-4d35-accc-da84d34e1a09'); background-size: contain; background-position: center; background-repeat: no-repeat; background-color: #000;">
+                        <!-- Image is set via JS and inline style -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Products -->
+            <section>
+                <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8" data-i18n="featuredProducts">Featured Products</h2>
+                <div id="home-product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <!-- Products will be injected here by JS -->
+                </div>
+            </section>
+
+            <!-- Why Shop With Us -->
+            <section class="mt-16 bg-white rounded-lg shadow-lg p-8 dark:bg-gray-800">
+                <h2 class="text-3xl font-bold text-gray-900 dark:text-white text-center mb-8" data-i18n="whyShop">Why Shop With Us?</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <span data-lucide="truck" class="lucide-icon h-12 w-12 text-gray-900 dark:text-white mx-auto mb-4"></span>
+                        <h3 class="text-xl font-semibold mb-2 dark:text-gray-100" data-i18n="fastDelivery">Fast Local Delivery</h3>
+                        <p class="text-gray-600 dark:text-gray-400" data-i18n="fastDeliverySub">Same-day delivery in Phnom Penh. 1-2 days for provinces.</p>
+                    </div>
+                    <div class="text-center">
+                        <span data-lucide="credit-card" class="lucide-icon h-12 w-12 text-gray-900 dark:text-white mx-auto mb-4"></span>
+                        <h3 class="text-xl font-semibold mb-2 dark:text-gray-100" data-i18n="localPayments">Easy Local Payments</h3>
+                        <p class="text-gray-600 dark:text-gray-400" data-i18n="localPaymentsSub">Pay with ABA, Wing, ACLEDA, and more. We make it easy.</p>
+                    </div>
+                    <div class="text-center">
+                        <span data-lucide="gem" class="lucide-icon h-12 w-12 text-gray-900 dark:text-white mx-auto mb-4"></span>
+                        <h3 class="text-xl font-semibold mb-2 dark:text-gray-100" data-i18n="premiumQuality">Premium Quality</h3>
+                        <p class="text-gray-600 dark:text-gray-400" data-i18n="premiumQualitySub">Soft, durable, and stylish. Our T-shirts are made to last.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PRODUCTS PAGE -->
+        <div id="page-products" class="page">
+            <h1 id="products-page-title" class="text-3xl font-bold text-gray-900 dark:text-white mb-8" data-i18n="allProducts">All Products</h1>
+            <div id="products-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <!-- Products will be injected here by JS -->
+            </div>
+        </div>
+
+        <!-- PRODUCT DETAIL PAGE -->
+        <div id="page-product-detail" class="page">
+            <!-- Product detail will be injected here by JS -->
+        </div>
+
+        <!-- CART PAGE -->
+        <div id="page-cart" class="page">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-8" data-i18n="cartTitle">Shopping Cart</h1>
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Cart Items -->
+                <div id="cart-items-container" class="lg:w-2/3">
+                    <!-- Cart items will be injected here by JS -->
+                </div>
+
+                <!-- Order Summary -->
+                <div class="lg:w-1/3">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg sticky top-24">
+                        <h2 class="text-2xl font-semibold mb-6 dark:text-white" data-i18n="orderSummary">Order Summary</h2>
+                        <div class="space-y-4">
+                            <div class="flex justify-between text-gray-700 dark:text-gray-300">
+                                <span data-i18n="subtotal">Subtotal</span>
+                                <span id="cart-subtotal">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-gray-700 dark:text-gray-300">
+                                <span data-i18n="shipping">Shipping</span>
+                                <span id="cart-shipping">$0.00</span>
+                            </div>
+                            <div class="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
+                                <div class="flex justify-between text-2xl font-bold text-gray-900 dark:text-white">
+                                    <span data-i18n="total">Total</span>
+                                    <span id="cart-total">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="w-full bg-gray-900 text-white font-bold py-3 px-6 rounded-lg text-lg transition duration-300 hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 mt-8" data-i18n="checkout" onclick="navigate('checkout')">
+                            Proceed to Checkout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT PAGE -->
+        <div id="page-contact" class="page">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-8" data-i18n="footerContact">Contact Us</h1>
+            <div class="max-w-2xl mx-auto bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg">
+                <p class="text-lg text-gray-600 dark:text-gray-400 mb-6" data-i18n="contactSub">
+                    Have a question or feedback? Fill out the form below to send us a message directly via Telegram.
+                </p>
+                <form id="contact-form" onsubmit="sender(event)">
+                    <div class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="contactName">Name</label>
+                            <input type="text" id="name" name="name" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm p-3 border dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="contactEmail">Email</label>
+                            <input type="email" id="email" name="email" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm p-3 border dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400">
+                        </div>
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="contactMessage">Message</label>
+                            <textarea id="message" name="message" rows="4" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm p-3 border dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"></textarea>
+                        </div>
+                        <div>
+                            <button type="submit" class="w-full bg-gray-900 text-white font-bold py-3 px-6 rounded-lg transition duration-300 hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200" data-i18n="contactSend">
+                                Send Message
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- CHECKOUT PAGE -->
+        <div id="page-checkout" class="page">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-8" data-i18n="checkoutTitle">Checkout</h1>
+            <div class="flex flex-col lg:flex-row gap-8">
+
+                <!-- Shipping Details Form -->
+                <div class="lg:w-2/3 bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-semibold mb-6 dark:text-white" data-i18n="shippingDetails">Shipping Details</h2>
+                    <form id="checkout-form" onsubmit="placeOrder(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="checkout-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="contactName">Name</label>
+                                <input type="text" id="checkout-name" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm p-3 border dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400">
+                            </div>
+                            <div>
+                                <label for="checkout-phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="checkoutPhone">Phone Number</label>
+                                <input type="tel" id="checkout-phone" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm p-3 border dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+                                    placeholder="e.g., 010 827 118">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="checkout-address" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="checkoutAddress">Street Address</label>
+                                <input type="text" id="checkout-address" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm p-3 border dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400">
+                            </div>
+                            <div>
+                                <label for="checkout-sangkat" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="checkoutSangkat">Sangkat / Commune</label>
+                                <input type="text" id="checkout-sangkat" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm p-3 border dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400">
+                            </div>
+                            <div>
+                                <label for="checkout-khan" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="checkoutKhan">Khan / District</label>
+                                <input type="text" id="checkout-khan" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm p-3 border dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="checkout-city" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="checkoutCity">City / Province</label>
+                                <input type="text" id="checkout-city" value="Phnom Penh" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm p-3 border dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400">
+                            </div>
+                        </div>
+
+                        <!-- Payment Methods -->
+                        <h2 class="text-2xl font-semibold mt-10 mb-6 dark:text-white" data-i18n="paymentMethod">Payment Method</h2>
+                        <div class="space-y-4">
+                            <label class="flex items-center p-4 border rounded-lg cursor-pointer has-[:checked]:bg-gray-50 has-[:checked]:border-gray-900 dark:border-gray-700 dark:has-[:checked]:bg-gray-700 dark:has-[:checked]:border-white">
+                                <input type="radio" name="payment" value="cod" class="mr-3 text-gray-900 focus:ring-gray-700" checked>
+                                <span class="font-medium text-gray-800 dark:text-gray-100" data-i18n="paymentCOD">Cash on Delivery (COD)</span>
+                            </label>
+                            <label class="flex items-center p-4 border rounded-lg cursor-pointer has-[:checked]:bg-gray-50 has-[:checked]:border-gray-900 dark:border-gray-700 dark:has-[:checked]:bg-gray-700 dark:has-[:checked]:border-white">
+                                <input type="radio" name="payment" value="aba" class="mr-3 text-gray-900 focus:ring-gray-700">
+                                <img src="https://placehold.co/100x25/00A79D/white?text=ABA+Pay" alt="ABA Pay" class="h-6 mr-2 object-contain">
+                                <span class="font-medium text-gray-800 dark:text-gray-100" data-i18n="paymentABA">ABA Bank</span>
+                            </label>
+                            <label class="flex items-center p-4 border rounded-lg cursor-pointer has-[:checked]:bg-gray-50 has-[:checked]:border-gray-900 dark:border-gray-700 dark:has-[:checked]:bg-gray-700 dark:has-[:checked]:border-white">
+                                <input type="radio" name="payment" value="wing" class="mr-3 text-gray-900 focus:ring-gray-700">
+                                <img src="https://placehold.co/100x25/00AEEF/white?text=Wing" alt="Wing" class="h-6 mr-2 object-contain">
+                                <span class="font-medium text-gray-800 dark:text-gray-100" data-i18n="paymentWing">Wing</span>
+                            </label>
+                            <label class="flex items-center p-4 border rounded-lg cursor-pointer has-[:checked]:bg-gray-50 has-[:checked]:border-gray-900 dark:border-gray-700 dark:has-[:checked]:bg-gray-700 dark:has-[:checked]:border-white">
+                                <input type="radio" name="payment" value="acleda" class="mr-3 text-gray-900 focus:ring-gray-700">
+                                <img src="https://placehold.co/100x25/AA0000/white?text=ACLEDA" alt="ACLEDA" class="h-6 mr-2 object-contain">
+                                <span class="font-medium text-gray-800 dark:text-gray-100" data-i18n="paymentACLEDA">ACLEDA (Visa/MC)</span>
+                            </label>
+                        </div>
+
+                        <div class="border-t pt-6 mt-8 dark:border-gray-700">
+                            <button type="submit" class="w-full bg-gray-900 text-white font-bold py-4 px-6 rounded-lg text-lg transition duration-300 hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200" data-i18n="placeOrder">
+                                Place Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Order Summary (Checkout) -->
+                <div class="lg:w-1/3">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg sticky top-24">
+                        <h2 class="text-2xl font-semibold mb-6 dark:text-white" data-i18n="orderSummary">Order Summary</h2>
+                        <div id="checkout-summary-items" class="space-y-4 mb-6 max-h-64 overflow-y-auto">
+                            <!-- Checkout items will be injected here -->
+                        </div>
+                        <div class="border-t border-gray-200 dark:border-gray-700 pt-4 space-y-4">
+                            <div class="flex justify-between text-gray-700 dark:text-gray-300">
+                                <span data-i18n="subtotal">Subtotal</span>
+                                <span id="checkout-subtotal">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-gray-700 dark:text-gray-300">
+                                <span data-i18n="shipping">Shipping</span>
+                                <span id="checkout-shipping">$0.00</span>
+                            </div>
+                            <div class="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
+                                <div class="flex justify-between text-2xl font-bold text-gray-900 dark:text-white">
+                                    <span data-i18n="total">Total</span>
+                                    <span id="checkout-total">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- THANK YOU PAGE -->
+        <div id="page-thank-you" class="page">
+            <div class="max-w-2xl mx-auto bg-white dark:bg-gray-800 p-12 rounded-lg shadow-lg text-center">
+                <span data-lucide="check-circle" class="lucide-icon h-20 w-20 text-green-500 mx-auto mb-6"></span>
+                <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4" data-i18n="thankYouTitle">Thank You!</h1>
+                <p class="text-lg text-gray-600 dark:text-gray-400 mb-2" data-i18n="thankYouSub">Your order has been placed successfully.</p>
+                <p class="text-gray-600 dark:text-gray-400 mb-8">
+                    <span data-i18n="thankYouOrder">Your order number is:</span>
+                    <strong id="order-number" class="text-gray-800 dark:text-gray-100"></strong>
+                </p>
+                <button class="bg-gray-900 text-white font-bold py-3 px-8 rounded-lg transition duration-300 hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200" data-i18n="thankYouCta" onclick="navigate('home')">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+
+        <!-- ADMIN PAGE -->
+        <div id="page-admin" class="page">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-8" data-i18n="adminTitle">Admin Panel</h1>
+
+            <!-- Admin Content Box -->
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg max-w-2xl mx-auto">
+
+                <!-- NEW: Manage Cover Image Section -->
+                <h2 class="text-2xl font-semibold mb-6 dark:text-white" data-i18n="adminCoverTitle">Change Cover Image</h2>
+                <form id="cover-image-form" onsubmit="handleCoverImageUpload(event)" class="space-y-4">
+                    <div>
+                        <label for="admin-cover-image" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="adminCoverImage">Upload New Cover</label>
+                        <input type="file" id="admin-cover-image" accept="image/*" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-900 hover:file:bg-gray-200 dark:file:bg-gray-700 dark:file:text-gray-200 dark:hover:file:bg-gray-600">
+                        <img id="admin-cover-preview" src="" alt="Cover preview" class="hidden mt-4 rounded-lg max-h-48">
+                    </div>
+                    <div class="flex space-x-4">
+                        <button type="submit" class="flex-1 bg-gray-900 text-white font-bold py-3 px-6 rounded-lg transition duration-300 hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200" data-i18n="adminCoverSave">
+                            Save Cover Image
+                        </button>
+                        <button type="button" onclick="resetCoverImage()" class="flex-1 bg-gray-200 text-gray-800 font-bold py-3 px-6 rounded-lg transition duration-300 hover:bg-gray-300 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-500" data-i18n="adminCoverReset">
+                            Reset Cover
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Add New Product Form -->
+                <h2 class="text-2xl font-semibold mt-12 mb-6 dark:text-white" data-i18n="adminAddNew">Add New Product</h2>
+                <form id="add-product-form" onsubmit="handleProductAdd(event)">
+                    <div class="space-y-6">
+                        <div>
+                            <label for="admin-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="adminName">Product Name</label>
+                            <input type="text" id="admin-name" required class="mt-1 block w-full rounded-lg p-3 border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        </div>
+
+                        <div>
+                            <label for="admin-code" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="adminCode">Product Code</label>
+                            <input type="text" id="admin-code" placeholder="e.g., RKH001" required class="mt-1 block w-full rounded-lg p-3 border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        </div>
+
+                        <div>
+                            <label for="admin-price" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="adminPrice">Price ($)</label>
+                            <input type="number" id="admin-price" step="0.01" required class="mt-1 block w-full rounded-lg p-3 border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="admin-desc" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="adminDesc">Description</label>
+                            <textarea id="admin-desc" rows="3" required class="mt-1 block w-full rounded-lg p-3 border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></textarea>
+                        </div>
+                        <div>
+                            <label for="admin-category" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="adminCategory">Category</label>
+                            <select id="admin-category" required class="mt-1 block w-full rounded-lg p-3 border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                <option value="men">Men</option>
+                                <option value="women">Women</option>
+                                <option value="sale">Sale</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="admin-sizes" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="adminSizes">Sizes (comma-separated)</label>
+                            <input type="text" id="admin-sizes" placeholder="S, M, L, XL" required class="mt-1 block w-full rounded-lg p-3 border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="admin-image" class="block text-sm font-medium text-gray-700 dark:text-gray-300" data-i18n="adminImage">Product Image</label>
+                            <input type="file" id="admin-image" accept="image/*" required class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-900 hover:file:bg-gray-200 dark:file:bg-gray-700 dark:file:text-gray-200 dark:hover:file:bg-gray-600">
+                            <img id="admin-image-preview" src="" alt="Image preview" class="hidden mt-4 rounded-lg max-h-48">
+                        </div>
+                        <div>
+                            <button type="submit" class="w-full bg-gray-900 text-white font-bold py-3 px-6 rounded-lg transition duration-300 hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200" data-i18n="adminAddButton">
+                                Add Product
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Manage Products Section -->
+                <h2 class="text-2xl font-semibold mt-12 mb-6 dark:text-white" data-i18n="adminManage">Manage Products</h2>
+                <div id="admin-product-list" class="space-y-4">
+                    <!-- Product list will be injected here by JS -->
+                    <p class="text-gray-500 dark:text-gray-400">Loading products...</p>
+                </div>
+
+                <!-- Danger Zone -->
+                <h2 class="text-2xl font-semibold mt-12 mb-6 dark:text-white" data-i18n="adminDanger">Danger Zone</h2>
+                <button onclick="resetProducts()" class="w-full bg-red-600 text-white font-bold py-3 px-6 rounded-lg transition duration-300 hover:bg-red-700" data-i18n="adminResetButton">
+                    Reset All Products to Default
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-900 text-white dark:bg-black mt-16">
+        <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <!-- Brand -->
+                <div>
+                    <h3 class="text-2xl font-bold text-white mb-4">RKH Store</h3>
+                    <p class="text-gray-400" data-i18n="footerSub">Premium T-Shirts in Cambodia.</p>
+                </div>
+                <!-- Shop -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" data-i18n="footerShop">Shop</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white" data-i18n="navMen" onclick="navigate('products', null, 'men')">Men</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" data-i18n="navWomen" onclick="navigate('products', null, 'women')">Women</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" data-i18n="navNew" onclick="navigate('products', null, 'new')">New Arrivals</a></li>
+                    </ul>
+                </div>
+                <!-- Support -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" data-i18n="footerSupport">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white" data-i18n="footerContact" onclick="navigate('contact', this)">Contact Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" data-i18n="footerFAQ">FAQ</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white" data-i18n="footerShipping">Shipping & Returns</a></li>
+                    </ul>
+                </div>
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" data-i18n="footerContact">Contact</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-center space-x-2">
+                            <span data-lucide="send" class="lucide-icon h-4 w-4"></span>
+                            <span>010 827 118 / 077 772 604</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <span data-lucide="mail" class="lucide-icon h-4 w-4"></span>
+                            <span>Lysongeng789@gamil.com</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <span data-lucide="users" class="lucide-icon h-4 w-4"></span>
+                            <a href="https://t.me/Rkh3mRichKidmode" target="_blank" class="hover:text-white" data-i18n="footerGroup">Join our Telegram</a>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <span data-lucide="map-pin" class="lucide-icon h-4 w-4"></span>
+                            <span data-i18n="footerAddress">St 93, Phnom Penh</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-500">
+                &copy; 2025 RKH Store. All rights reserved.
+                <!-- Admin Panel Link -->
+                <a href="#" onclick="navigate('admin', this)" class="block text-sm text-gray-600 dark:text-gray-500 hover:text-white mt-2" data-i18n="navAdmin">Admin Panel</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Alert Modal -->
+    <div id="alert-modal" class="fixed inset-0 z-[100] flex items-start justify-center p-6 opacity-0 pointer-events-none transition-opacity duration-300 bg-black/30">
+        <div id="alert-content" class="bg-white dark:bg-gray-800 text-gray-800 dark:text-white font-semibold py-3 px-6 rounded-lg shadow-xl" style="transform: translateY(-20px);">
+            <p id="alert-message">Alert Message</p>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- DATABASE & STATE ---
+
+        // Default Product Database (Used for initialization and reset)
+        // User requested to remove all products except RKH-Rich Kid
+        const defaultProducts = [{
+            id: 1,
+            code: 'RKH001',
+            category: 'men',
+            name: 'RKH-Rich Kid',
+            price: 19.99,
+            img: 'https://placehold.co/600x600/111/white?text=RKH-Rich+Kid',
+            desc: "Show off your style with the RKH-Rich Kid tee, featuring a bold graphic print. A must-have for your collection.",
+            sizes: ['S', 'M', 'L', 'XL']
+        }];
+
+        // Default Hero Image URL (the one user uploaded)
+        const defaultHeroImage = "url('Logo RKH.jpg-0305a0ac-5eb0-4d35-accc-da84d34e1a09')";
+
+        // Main database, loaded from localStorage or default
+        let db = [];
+
+        // Shopping Cart
+        let cart = [];
+
+        // Language State
+        let currentLang = 'en';
+
+        // Translation Dictionary
+        const translations = {
+            en: {
+                navHome: 'Home',
+                navMen: 'Men',
+                navWomen: 'Women',
+                navNew: 'New Arrivals',
+                navSale: 'Sale',
+                heroTitle: 'Style That Speaks',
+                heroSubtitle: 'Discover our new collection of premium T-shirts. Crafted for comfort, designed for life.',
+                heroCta: 'Shop New Arrivals',
+                featuredProducts: 'Featured Products',
+                whyShop: 'Why Shop With Us?',
+                fastDelivery: 'Fast Local Delivery',
+                fastDeliverySub: 'Same-day delivery in Phnom Penh. 1-2 days for provinces.',
+                localPayments: 'Easy Local Payments',
+                localPaymentsSub: 'Pay with ABA, Wing, ACLEDA, and more. We make it easy.',
+                premiumQuality: 'Premium Quality',
+                premiumQualitySub: 'Soft, durable, and stylish. Our T-shirts are made to last.',
+                footerShop: 'Shop',
+                footerSupport: 'Support',
+                footerContact: 'Contact Us',
+                footerFAQ: 'FAQ',
+                footerShipping: 'Shipping & Returns',
+                footerAddress: 'St 93, Phnom Penh',
+                footerSub: 'Premium T-Shirts in Cambodia.',
+                footerGroup: 'Join our Telegram',
+                allProducts: 'All Products',
+                menProducts: "Men's T-Shirts",
+                womenProducts: "Women's T-Shirts",
+                newProducts: 'New Arrivals',
+                saleProducts: 'On Sale',
+                size: 'Size',
+                selectSize: 'Select Size',
+                addToCart: 'Add to Cart',
+                addedToCart: 'Added to Cart!',
+                cartTitle: 'Shopping Cart',
+                orderSummary: 'Order Summary',
+                subtotal: 'Subtotal',
+                shipping: 'Shipping',
+                total: 'Total',
+                checkout: 'Proceed to Checkout',
+                emptyCart: 'Your cart is empty.',
+                emptyCartSub: 'Looks like you haven\'t added anything to your cart yet.',
+                product: 'Product',
+                productCode: 'Code',
+                price: 'Price',
+                quantity: 'Quantity',
+                remove: 'Remove',
+                contactSub: 'Have a question or feedback? Fill out the form below to send us a message directly via Telegram.',
+                contactName: 'Name',
+                contactEmail: 'Email',
+                contactMessage: 'Message',
+                contactSend: 'Send Message',
+                contactSuccess: 'Message Sent!',
+                checkoutTitle: 'Checkout',
+                shippingDetails: 'Shipping Details',
+                checkoutPhone: 'Phone Number',
+                checkoutAddress: 'Street Address',
+                checkoutSangkat: 'Sangkat / Commune',
+                checkoutKhan: 'Khan / District',
+                checkoutCity: 'City / Province',
+                paymentMethod: 'Payment Method',
+                paymentCOD: 'Cash on Delivery (COD)',
+                paymentABA: 'ABA Bank',
+                paymentWing: 'Wing',
+                paymentACLEDA: 'ACLEDA (Visa/MC)',
+                placeOrder: 'Place Order',
+                thankYouTitle: 'Thank You!',
+                thankYouSub: 'Your order has been placed successfully.',
+                thankYouOrder: 'Your order number is:',
+                thankYouCta: 'Continue Shopping',
+                // Admin Page Translations
+                navAdmin: 'Admin Panel',
+                adminTitle: 'Admin Panel',
+                adminAddNew: 'Add New Product',
+                adminName: 'Product Name',
+                adminCode: 'Product Code (e.g., RKH001)',
+                adminPrice: 'Price ($)',
+                adminDesc: 'Description',
+                adminCategory: 'Category',
+                adminSizes: 'Sizes (comma-separated)',
+                adminImage: 'Product Image',
+                adminAddButton: 'Add Product',
+                adminSuccess: 'Product Added!',
+                adminDanger: 'Danger Zone',
+                adminResetButton: 'Reset All Products to Default',
+                adminManage: 'Manage Products',
+                adminDelete: 'Delete',
+                adminDeleteConfirm: 'Are you sure you want to delete this product?',
+                adminDeleted: 'Product Deleted',
+                adminResetConfirm: 'Are you sure you want to reset all products? This will delete any products you have added.',
+                adminCoverTitle: 'Change Cover Image',
+                adminCoverImage: 'Upload New Cover',
+                adminCoverSave: 'Save Cover Image',
+                adminCoverReset: 'Reset Cover',
+                adminCoverSaved: 'Cover Image Saved!',
+                adminCoverResetConfirm: 'Are you sure you want to reset the cover image to default?',
+                adminCoverResetDone: 'Cover Image Reset.'
+            },
+            km: {
+                navHome: 'ទំព័រ​ដើម',
+                navMen: 'បុរស',
+                navWomen: 'នារី',
+                navNew: 'ទំនិញ​ថ្មី',
+                navSale: 'បញ្ចុះ​តម្លៃ',
+                heroTitle: 'ស្ទីល​ដែល​បង្ហាញ​ពី​អ្នក',
+                heroSubtitle: 'ស្វែងយល់​ពី​ការប្រមូល​សម្លៀកបំពាក់​ថ្មី​របស់​យើង។ ផលិត​ឡើង​ដើម្បី​ភាព​សុខ​ស្រួល រចនា​ឡើង​សម្រាប់​ជីវិត។',
+                heroCta: 'ទិញ​ទំនិញ​ថ្មី',
+                featuredProducts: 'ផលិតផល​ពេញ​និយម',
+                whyShop: 'ហេតុអ្វី​ទិញ​ទំនិញ​ពី​យើង?',
+                fastDelivery: 'ដឹកជញ្ជូន​រហ័ស​ក្នុង​ស្រុក',
+                fastDeliverySub: 'ដឹក​ភ្លាមៗ​នៅ​ភ្នំពេញ។ ១-២ ថ្ងៃ​សម្រាប់​តាម​ខេត្ត។',
+                localPayments: 'ការទូទាត់​ក្នុង​ស្រុក​ងាយស្រួល',
+                localPaymentsSub: 'បង់ប្រាក់​ជាមួយ ABA, Wing, ACLEDA និង​ច្រើន​ទៀត។ យើង​ធ្វើ​ឲ្យ​មាន​ភាព​ងាយស្រួល។',
+                premiumQuality: 'គុណភាព​ខ្ពស់',
+                premiumQualitySub: 'ទន់ ធន់ និង​ទាន់សម័យ។ អាវយឺត​របស់​យើង​ផលិត​ឡើង​ដើម្បី​ប្រើប្រាស់​បាន​យូរ។',
+                footerShop: 'ហាង',
+                footerSupport: 'ជំនួយ',
+                footerContact: 'ទំនាក់ទំនង',
+                footerFAQ: 'សំណួរ​ចម្លើយ',
+                footerShipping: 'ការដឹកជញ្ជូន និង​ប្តូរ​វិញ',
+                footerAddress: 'ផ្លូវ ៩៣, ភ្នំពេញ',
+                footerSub: 'អាវយឺត​គុណភាព​ខ្ពស់​នៅ​កម្ពជា។',
+                footerGroup: 'ចូលរួម Telegram របស់​យើង',
+                allProducts: 'ផលិតផល​ទាំង​អស់',
+                menProducts: 'អាវយឺត​បុរស',
+                womenProducts: 'អាវយឺត​នារី',
+                newProducts: 'ទំនិញ​ថ្មី',
+                saleProducts: 'បញ្ចុះ​តម្លៃ',
+                size: 'ទំហំ',
+                selectSize: 'ជ្រើសរើស​ទំហំ',
+                addToCart: 'បន្ថែម​ទៅ​កន្ត្រក',
+                addedToCart: 'បាន​បន្ថែម​ទៅ​កន្ត្រក!',
+                cartTitle: 'កន្ត្រក​ទំនិញ',
+                orderSummary: 'សង្ខេប​ការ​បញ្ជាទិញ',
+                subtotal: 'សរុប​រង',
+                shipping: 'សេវា​ដឹកជញ្ជូន',
+                total: 'សរុប​ទាំង​អស់',
+                checkout: 'បន្ត​ទៅ​ការទូទាត់​ប្រាក់',
+                emptyCart: 'កន្ត្រក​ទំនិញ​របស់​អ្នក​នៅ​ទទេ។',
+                emptyCartSub: 'ហាក់ដូចជា​អ្នក​មិន​ទាន់​បាន​បន្ថែម​អ្វី​ទៅ​ក្នុង​កន្ត្រក​របស់​អ្នក​នៅ​ឡើយ​ទេ។',
+                product: 'ផលិតផល',
+                productCode: 'លេខកូដ',
+                price: 'តម្លៃ',
+                quantity: 'បរិមាណ',
+                remove: 'លុប​ចេញ',
+                contactSub: 'មាន​សំណួរ​ឬ​មតិយោបល់? សូម​បំពេញ​ទម្រង់​ខាងក្រោម​ដើម្បី​ផ្ញើ​សារ​មក​យើង​តាម Telegram។',
+                contactName: 'ឈ្មោះ',
+                contactEmail: 'អ៊ីមែល',
+                contactMessage: 'សារ',
+                contactSend: 'ផ្ញើ​សារ',
+                contactSuccess: 'បាន​ផ្ញើ​សារ​!',
+                checkoutTitle: 'ទូទាត់​ប្រាក់',
+                shippingDetails: 'ព័ត៌មាន​ដឹកជញ្ជូន',
+                checkoutPhone: 'លេខ​ទូរស័ព្ទ',
+                checkoutAddress: 'អាសយដ្ឋាន',
+                checkoutSangkat: 'សង្កាត់ / ឃុំ',
+                checkoutKhan: 'ខណ្ឌ / ស្រុក',
+                checkoutCity: 'រាជធានី / ខេត្ត',
+                paymentMethod: 'វិធី​ទូទាត់​ប្រាក់',
+                paymentCOD: 'បង់​ប្រាក់​ពេល​ទទួល​ទំនិញ (COD)',
+                paymentABA: 'ធនាគារ ABA',
+                paymentWing: 'វីង',
+                paymentACLEDA: 'អេស៊ីលីដា (Visa/MC)',
+                placeOrder: 'បញ្ជា​ទិញ',
+                thankYouTitle: 'អរគុណ!',
+                thankYouSub: 'ការ​បញ្ជាទទិញ​របស់​អ្នក​បាន​ជោគជ័យ។',
+                thankYouOrder: 'លេខ​បញ្ជាទិញ​របស់​អ្នក​គឺ៖',
+                thankYouCta: 'បន្ត​ទិញ​ទំនិញ',
+                // Admin Page Translations
+                navAdmin: 'ផ្ទាំងគ្រប់គ្រង',
+                adminTitle: 'ផ្ទាំងគ្រប់គ្រង',
+                adminAddNew: 'បន្ថែមផលិតផលថ្មី',
+                adminName: 'ឈ្មោះផលិតផល',
+                adminCode: 'លេខកូដផលិតផល (ឧ: RKH001)',
+                adminPrice: 'តម្លៃ ($)',
+                adminDesc: 'ការពិពណ៌នា',
+                adminCategory: 'ប្រភេទ',
+                adminSizes: 'ទំហំ (បំបែកដោយសញ្ញា ,)',
+                adminImage: 'រូបភាពផលិតផល',
+                adminAddButton: 'បន្ថែមផលិតផល',
+                adminSuccess: 'បានបន្ថែមផលិតផល!',
+                adminDanger: 'តំបន់គ្រោះថ្នាក់',
+                adminResetButton: 'កំណត់ផលិតផលទាំងអស់ឡើងវិញ',
+                adminManage: 'គ្រប់គ្រងផលិតផល',
+                adminDelete: 'លុប',
+                adminDeleteConfirm: 'តើអ្នកពិតជាចង់លុបផលិតផលនេះមែនទេ?',
+                adminDeleted: 'បានលុបផលិតផល',
+                adminResetConfirm: 'តើអ្នកពិតជាចង់កំណត់ផលិតផលទាំងអស់ឡើងវិញមែនទេ? នេះនឹងលុបផលិតផលណាមួយដែលអ្នកបានបន្ថែម។',
+                adminCoverTitle: 'ប្តូររូបភាព Cover',
+                adminCoverImage: 'Upload Cover ថ្មី',
+                adminCoverSave: 'រក្សាទុក Cover',
+                adminCoverReset: 'កំណត់ Cover ឡើងវិញ',
+                adminCoverSaved: 'បានរក្សាទុក Cover!',
+                adminCoverResetConfirm: 'តើអ្នកពិតជាចង់កំណត់រូបភាព Cover ឡើងវិញមែនទេ?',
+                adminCoverResetDone: 'បានកំណត់ Cover ឡើងវិញ។'
+            }
+        };
+
+        // --- TELEGRAM API Credentials ---
+        var telegram_bot_id = "8273106488:AAHHTDMqoZemCK563T-YQMB4arMYl5Ntq-w";
+        var chat_id = 1126254088;
+
+
+        // --- CORE FUNCTIONS ---
+
+        /**
+         * Sets the theme (light/dark) and updates the toggle icon.
+         */
+        function setTheme(theme) {
+            const sunIcon = document.getElementById('theme-icon-sun');
+            const moonIcon = document.getElementById('theme-icon-moon');
+
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Toggles the theme between light and dark.
+         */
+        function toggleTheme() {
+            const currentTheme = localStorage.theme === 'dark' ? 'light' : 'dark';
+            setTheme(currentTheme);
+        }
+
+        /**
+         * Custom Alert
+         * Shows a simple, non-blocking modal alert.
+         */
+        function showAlert(message) {
+            const modal = document.getElementById('alert-modal');
+            const messageEl = document.getElementById('alert-message');
+            const contentEl = document.getElementById('alert-content');
+
+            messageEl.innerText = message;
+
+            // Show modal
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+
+            // Animate content
+            contentEl.style.transform = 'translateY(-20px)';
+            requestAnimationFrame(() => {
+                contentEl.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                contentEl.style.transform = 'translateY(0)';
+            });
+
+            // Hide after 2 seconds
+            setTimeout(() => {
+                contentEl.style.transform = 'translateY(-20px)';
+                modal.classList.add('opacity-0');
+
+                setTimeout(() => {
+                    modal.classList.add('pointer-events-none');
+                }, 300);
+            }, 2000);
+        }
+
+        /**
+         * Handles language switching and re-rendering translated content.
+         */
+        function changeLanguage(lang) {
+            if (!lang) lang = 'en'; // Fallback
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            // Update lang switcher UI
+            const enText = document.querySelector('.lang-en-text');
+            const kmText = document.querySelector('.lang-km-text');
+            if (lang === 'km') {
+                enText.classList.remove('font-bold', 'text-gray-900', 'dark:text-white');
+                enText.classList.add('text-gray-400', 'dark:text-gray-500');
+                kmText.classList.add('font-bold', 'text-gray-900', 'dark:text-white');
+                kmText.classList.remove('text-gray-400', 'dark:text-gray-500');
+            } else {
+                enText.classList.add('font-bold', 'text-gray-900', 'dark:text-white');
+                enText.classList.remove('text-gray-400', 'dark:text-gray-500');
+                kmText.classList.remove('font-bold', 'text-gray-900', 'dark:text-white');
+                kmText.classList.add('text-gray-400', 'dark:text-gray-500');
+            }
+
+            // Update all text elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (translations[lang] && translations[lang][key]) {
+                    el.innerText = translations[lang][key];
+                }
+            });
+
+            // Update all placeholder elements
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.dataset.i18nPlaceholder;
+                if (translations[lang] && translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+
+            // Re-render dynamic content to apply translations
+            if (document.getElementById('page-products').classList.contains('active')) {
+                // Re-render products to update title
+                const activeNav = document.querySelector('.nav-link-active');
+                if (activeNav) {
+                    renderProducts(activeNav.dataset.nav);
+                }
+            } else if (document.getElementById('page-product-detail').classList.contains('active')) {
+                // Re-render product detail
+                const productId = document.getElementById('page-product-detail').dataset.productId;
+                if (productId) {
+                    renderProductDetail(parseInt(productId));
+                }
+            } else if (document.getElementById('page-cart').classList.contains('active')) {
+                // Re-render cart
+                renderCart();
+            } else if (document.getElementById('page-checkout').classList.contains('active')) {
+                // Re-render checkout
+                renderCheckout();
+            } else if (document.getElementById('page-thank-you').classList.contains('active')) {
+                // Re-render thank you page
+                const orderId = document.getElementById('order-number').innerText;
+                renderThankYou(orderId);
+            } else if (document.getElementById('page-admin').classList.contains('active')) {
+                // Re-render admin page product list (for delete buttons)
+                renderAdminProducts();
+            }
+        }
+
+
+        /**
+         * Navigation
+         * Handles single-page app style navigation.
+         */
+        function navigate(page, navElement, param = null) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+            // Show target page
+            const targetPage = document.getElementById(`page-${page}`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // Update nav active state
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('nav-link-active'));
+            if (navElement) {
+                const navKey = navElement.dataset.nav;
+                // Find all nav links pointing to the same place (desktop + mobile)
+                document.querySelectorAll(`[data-nav="${navKey}"]`).forEach(link => link.classList.add('nav-link-active'));
+            } else if (page === 'home') {
+                document.querySelectorAll(`[data-nav="home"]`).forEach(link => link.classList.add('nav-link-active'));
+            }
+
+            // Close mobile menu
+            document.getElementById('mobile-menu').classList.add('hidden');
+
+            // Handle page-specific logic
+            switch (page) {
+                case 'products':
+                    renderProducts(param);
+                    break;
+                case 'product-detail':
+                    renderProductDetail(param);
+                    break;
+                case 'cart':
+                    renderCart();
+                    break;
+                case 'checkout':
+                    renderCheckout();
+                    break;
+                case 'thank-you':
+                    renderThankYou(param); // param will be order ID
+                    break;
+                case 'contact':
+                    // No specific render needed, just show the page
+                    break;
+                case 'admin':
+                    renderAdminProducts(); // Render product list on admin page
+                    break;
+            }
+        }
+
+        // --- PRODUCT & ADMIN FUNCTIONS ---
+
+        /**
+         * Loads products from localStorage or sets default.
+         */
+        function loadProducts() {
+            const storedProducts = localStorage.getItem('rkh_products');
+            if (storedProducts) {
+                db = JSON.parse(storedProducts);
+            } else {
+                db = [...defaultProducts]; // Use a copy
+            }
+            // Add categories property for filtering
+            db.forEach(p => {
+                if (p.category === 'sale') p.categories = [p.category, p.category_og || 'men', 'new'];
+                else p.categories = [p.category, 'new'];
+            });
+            // Re-render featured products
+            renderFeaturedProducts();
+        }
+
+        /**
+         * Saves the current 'db' array to localStorage.
+         */
+        function saveProducts() {
+            localStorage.setItem('rkh_products', JSON.stringify(db));
+            // After saving, reload products
+            loadProducts();
+        }
+
+        /**
+         * Loads the cover image from localStorage or sets default.
+         */
+        function loadCoverImage() {
+            const storedCover = localStorage.getItem('rkh_cover_image');
+            const heroContainer = document.getElementById('hero-image-container');
+            if (storedCover) {
+                heroContainer.style.backgroundImage = `url(${storedCover})`;
+            } else {
+                heroContainer.style.backgroundImage = defaultHeroImage;
+            }
+        }
+
+        /**
+         * Handles Cover Image Upload
+         */
+        function handleCoverImageUpload(event) {
+            event.preventDefault();
+            const imageFile = document.getElementById('admin-cover-image').files[0];
+            if (!imageFile) {
+                showAlert("Please choose an image file to upload.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.readAsDataURL(imageFile);
+            reader.onload = () => {
+                const imgBase64 = reader.result;
+                localStorage.setItem('rkh_cover_image', imgBase64);
+                loadCoverImage(); // Update the hero image
+                showAlert(translations[currentLang].adminCoverSaved);
+                document.getElementById('cover-image-form').reset();
+                document.getElementById('admin-cover-preview').classList.add('hidden');
+            };
+        }
+
+        /**
+         * Resets the cover image to default.
+         */
+        function resetCoverImage() {
+            const confirmMessage = translations[currentLang].adminCoverResetConfirm || 'Are you sure you want to reset the cover image to default?';
+            if (confirm(confirmMessage)) {
+                localStorage.removeItem('rkh_cover_image');
+                loadCoverImage(); // Reload the default
+                showAlert(translations[currentLang].adminCoverResetDone);
+            }
+        }
+
+        /**
+         * Renders the featured products on the home page.
+         */
+        function renderFeaturedProducts() {
+            const grid = document.getElementById('home-product-grid');
+            if (!grid) return;
+            const featured = db.filter(p => p.categories.includes('new')).slice(0, 4);
+            grid.innerHTML = featured.map(createProductCard).join('');
+        }
+
+        /**
+         * Handles the "Add New Product" form submission.
+         */
+        function handleProductAdd(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('admin-name').value;
+            const code = document.getElementById('admin-code').value.toUpperCase();
+            const price = parseFloat(document.getElementById('admin-price').value);
+            const desc = document.getElementById('admin-desc').value;
+            const category = document.getElementById('admin-category').value;
+            const sizes = document.getElementById('admin-sizes').value.split(',').map(s => s.trim().toUpperCase());
+            const imageFile = document.getElementById('admin-image').files[0];
+
+            if (!name || !code || !price || !desc || !category || !sizes.length || !imageFile) {
+                showAlert("Please fill in all fields (including Product Code) and upload an image.");
+                return;
+            }
+
+            // Check if code already exists
+            if (db.some(p => p.code === code)) {
+                showAlert(`Product Code "${code}" already exists. Please use a unique code.`);
+                return;
+            }
+
+            // Convert image to Base64 to store in localStorage
+            const reader = new FileReader();
+            reader.readAsDataURL(imageFile);
+            reader.onload = () => {
+                const imgBase64 = reader.result;
+
+                // Create new product
+                const newProduct = {
+                    id: db.length > 0 ? Math.max(...db.map(p => p.id)) + 1 : 1,
+                    code: code,
+                    category: category,
+                    name: name,
+                    price: price,
+                    img: imgBase64,
+                    desc: desc,
+                    sizes: sizes
+                };
+
+                if (category === 'sale') {
+                    newProduct.category_og = 'men'; // Default 'og' category for sale items
+                    newProduct.old_price = price * 1.25; // Add a dummy old price
+                }
+
+                // Add to db and save
+                db.push(newProduct);
+                saveProducts();
+
+                // Reset form and show success
+                document.getElementById('add-product-form').reset();
+                document.getElementById('admin-image-preview').classList.add('hidden');
+                showAlert(translations[currentLang].adminSuccess);
+
+                // Refresh the admin list
+                renderAdminProducts();
+            };
+            reader.onerror = (error) => {
+                console.error("Error reading file:", error);
+                showAlert("Error uploading image.");
+            };
+        }
+
+        /**
+         * Resets products to the default list.
+         */
+        function resetProducts() {
+            const confirmMessage = translations[currentLang].adminResetConfirm || 'Are you sure you want to reset all products? This will delete any products you have added.';
+            if (confirm(confirmMessage)) {
+                db = [...defaultProducts]; // Use a copy
+                saveProducts();
+                showAlert("Products have been reset.");
+                // Refresh the admin list
+                renderAdminProducts();
+            }
+        }
+
+        /**
+         * Create Product Card HTML
+         */
+        function createProductCard(product) {
+            const priceHTML = product.old_price ?
+                `<span class="text-red-600 font-semibold">$${product.price.toFixed(2)}</span>
+                   <span class="text-gray-400 dark:text-gray-500 line-through ml-2">$${product.old_price.toFixed(2)}</span>` :
+                `<span class="text-gray-800 dark:text-gray-200 font-semibold">$${product.price.toFixed(2)}</span>`;
+
+            return `
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden transform transition duration-300 hover:scale-105 group">
+                    <a href="#" onclick="navigate('product-detail', null, ${product.id})">
+                        <div class="aspect-w-1 aspect-h-1">
+                            <img src="${product.img}" alt="${product.name}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-medium text-gray-900 dark:text-white truncate">${product.name}</h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">${product.code || ''}</p>
+                            <p class="text-sm mt-1">${priceHTML}</p>
+                        </div>
+                    </a>
+                </div>
+            `;
+        }
+
+        /**
+         * Render Products Page
+         */
+        function renderProducts(category) {
+            const grid = document.getElementById('products-grid');
+            const titleEl = document.getElementById('products-page-title');
+            let productsToShow = [];
+            let titleKey = 'allProducts';
+
+            if (category === 'men') {
+                productsToShow = db.filter(p => p.categories.includes('men'));
+                titleKey = 'menProducts';
+            } else if (category === 'women') {
+                productsToShow = db.filter(p => p.categories.includes('women'));
+                titleKey = 'womenProducts';
+            } else if (category === 'new') {
+                productsToShow = db.filter(p => p.categories.includes('new'));
+                titleKey = 'newProducts';
+            } else if (category === 'sale') {
+                productsToShow = db.filter(p => p.categories.includes('sale'));
+                titleKey = 'saleProducts';
+            } else {
+                productsToShow = db;
+            }
+
+            grid.innerHTML = productsToShow.map(createProductCard).join('');
+            titleEl.innerText = translations[currentLang][titleKey];
+            titleEl.dataset.i18n = titleKey; // Set for language switching
+        }
+
+        /**
+         * Renders the product list in the admin panel.
+         */
+        function renderAdminProducts() {
+            const listContainer = document.getElementById('admin-product-list');
+            if (!listContainer) return;
+
+            if (db.length === 0) {
+                listContainer.innerHTML = `<p class="text-gray-500 dark:text-gray-400">No products found.</p>`;
+                return;
+            }
+
+            listContainer.innerHTML = db.map(product => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <img src="${product.img}" alt="${product.name}" class="w-12 h-12 rounded-lg object-cover">
+                        <div>
+                            <p class="font-medium text-gray-900 dark:text-white">${product.name}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                ${product.code || 'NO-CODE'} | $${product.price.toFixed(2)}
+                            </p>
+                        </div>
+                    </div>
+                    <button class="bg-red-500 text-white px-3 py-1 rounded-lg text-sm font-medium transition-colors hover:bg-red-600" data-i18n="adminDelete" onclick="handleProductDelete(${product.id})">
+                        ${translations[currentLang].adminDelete || 'Delete'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * Deletes a product after confirmation.
+         */
+        function handleProductDelete(productId) {
+            const confirmMessage = translations[currentLang].adminDeleteConfirm || 'Are you sure you want to delete this product?';
+            if (confirm(confirmMessage)) {
+                // Filter out the product
+                db = db.filter(p => p.id !== productId);
+
+                // Save the updated database
+                saveProducts();
+
+                // Re-render the admin list
+                renderAdminProducts();
+
+                // Re-render featured products in case one was deleted
+                renderFeaturedProducts();
+
+                // Show success
+                showAlert(translations[currentLang].adminDeleted || 'Product Deleted');
+            }
+        }
+
+        /**
+         * Render Product Detail Page
+         */
+        function renderProductDetail(productId) {
+            const product = db.find(p => p.id === productId);
+            if (!product) return;
+
+            const container = document.getElementById('page-product-detail');
+            container.dataset.productId = productId; // Store for re-rendering
+
+            const priceHTML = product.old_price ?
+                `<span class="text-3xl font-bold text-red-600">$${product.price.toFixed(2)}</span>
+                   <span class="text-xl text-gray-400 dark:text-gray-500 line-through ml-3">$${product.old_price.toFixed(2)}</span>` :
+                `<span class="text-3xl font-bold text-gray-900 dark:text-white">$${product.price.toFixed(2)}</span>`;
+
+            const sizesHTML = product.sizes.map(size => `
+                <label>
+                    <input type="radio" name="size" value="${size}" class="sr-only peer">
+                    <span class="flex items-center justify-center w-12 h-12 rounded-lg border border-gray-300 text-gray-700 font-medium cursor-pointer transition-all duration-200 
+                                 peer-checked:bg-gray-900 peer-checked:text-white peer-checked:border-gray-900 
+                                 hover:border-gray-900
+                                 dark:border-gray-600 dark:text-gray-300 dark:peer-checked:bg-white dark:peer-checked:text-gray-900 dark:hover:border-white">
+                        ${size}
+                    </span>
+                </label>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex flex-col md:flex-row gap-8 md:gap-16">
+                    <!-- Image -->
+                    <div class="md:w-1/2">
+                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+                            <img src="${product.img}" alt="${product.name}" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    
+                    <!-- Details -->
+                    <div class="md:w-1/2">
+                        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">${product.name}</h1>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-4" data-i18n="productCode">
+                            ${translations[currentLang].productCode}: ${product.code || 'N/A'}
+                        </p>
+                        <div class="mb-6">
+                            ${priceHTML}
+                        </div>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 mb-8">${product.desc}</p>
+                        
+                        <!-- Sizes -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold mb-3 dark:text-gray-100" data-i18n="size">${translations[currentLang].size}</h3>
+                            <div class="flex space-x-3">
+                                ${sizesHTML}
+                            </div>
+                        </div>
+                        
+                        <!-- Add to Cart -->
+                        <button id="add-to-cart-btn" 
+                                class="w-full bg-gray-900 text-white font-bold py-4 px-6 rounded-lg text-lg transition duration-300 hover:bg-gray-700
+                                       dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200" 
+                                onclick="handleAddToCart(${product.id})">
+                            <span data-i18n="addToCart">${translations[currentLang].addToCart}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Render Cart Page
+         */
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg text-center">
+                        <h2 class="text-2xl font-semibold mb-2 dark:text-white" data-i18n="emptyCart">${translations[currentLang].emptyCart}</h2>
+                        <p class="text-gray-600 dark:text-gray-400" data-i18n="emptyCartSub">${translations[currentLang].emptyCartSub}</p>
+                    </div>
+                `;
+            } else {
+                // Table Header
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                        <div class="hidden md:grid grid-cols-5 gap-4 border-b dark:border-gray-700 pb-4 mb-4 font-semibold text-gray-600 dark:text-gray-400">
+                            <div class="col-span-2" data-i18n="product">${translations[currentLang].product}</div>
+                            <div class="text-center" data-i18n="price">${translations[currentLang].price}</div>
+                            <div class="text-center" data-i18n="quantity">${translations[currentLang].quantity}</div>
+                            <div class="text-right"></div>
+                        </div>
+                        <div id="cart-item-list" class="space-y-6">
+                            <!-- Cart items go here -->
+                        </div>
+                    </div>
+                `;
+
+                const itemList = document.getElementById('cart-item-list');
+                itemList.innerHTML = cart.map(item => {
+                    const product = db.find(p => p.id === item.id);
+                    return `
+                        <div class="grid grid-cols-3 md:grid-cols-5 gap-4 items-center">
+                            <!-- Product Image (Mobile) -->
+                            <div class="md:hidden col-span-1">
+                                <img src="${product.img}" alt="${product.name}" class="rounded-lg w-20 h-20 object-cover">
+                            </div>
+                            <!-- Product Details (Mobile) -->
+                            <div class="col-span-2 md:col-span-2 flex items-center space-x-4">
+                                <img src="${product.img}" alt="${product.name}" class="rounded-lg w-20 h-20 object-cover hidden md:block">
+                                <div>
+                                    <h3 class="font-medium text-gray-900 dark:text-white">${product.name}</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">${product.code || 'N/A'}</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400" data-i18n="size">${translations[currentLang].size}: ${item.size}</p>
+                                    <p class="md:hidden font-medium text-gray-800 dark:text-gray-200">$${product.price.toFixed(2)}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Price (Desktop) -->
+                            <div class="hidden md:block text-center font-medium text-gray-800 dark:text-gray-200">$${product.price.toFixed(2)}</div>
+                            
+                            <!-- Quantity -->
+                            <div class="text-center">
+                                <!-- Simple quantity display -->
+                                <span class="font-medium px-4 dark:text-gray-200">${item.quantity}</span>
+                            </div>
+                            
+                            <!-- Remove -->
+                            <div class="text-right">
+                                <button class="text-gray-400 hover:text-red-600 dark:text-gray-500 dark:hover:text-red-500" onclick="removeFromCart('${item.cartItemId}')">
+                                    <span class="sr-only" data-i18n="remove">${translations[currentLang].remove}</span>
+                                    <span data-lucide="trash-2" class="lucide-icon h-5 w-5"></span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Re-create icons
+                lucide.createIcons();
+            }
+
+            updateCartTotals();
+        }
+
+        /**
+         * Render Checkout Page
+         */
+        function renderCheckout() {
+            // Check if cart is empty, if so, redirect to cart page (which will show empty message)
+            if (cart.length === 0) {
+                navigate('cart');
+                return;
+            }
+
+            const summaryContainer = document.getElementById('checkout-summary-items');
+            summaryContainer.innerHTML = cart.map(item => {
+                const product = db.find(p => p.id === item.id);
+                return `
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-3">
+                            <img src="${product.img}" alt="${product.name}" class="w-12 h-12 rounded-lg object-cover">
+                            <div>
+                                <h4 class="font-medium text-gray-900 dark:text-white">${product.name}</h4>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">${product.code} | ${translations[currentLang].size}: ${item.size} x ${item.quantity}</p>
+                            </div>
+                        </div>
+                        <span class="font-medium text-gray-800 dark:text-gray-200">$${(product.price * item.quantity).toFixed(2)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Update totals on checkout page
+            const subtotal = cart.reduce((total, item) => {
+                const product = db.find(p => p.id === item.id);
+                return total + (product.price * item.quantity);
+            }, 0);
+
+            const shipping = (cart.length > 0) ? 2.00 : 0.00;
+            const total = subtotal + shipping;
+
+            document.getElementById('checkout-subtotal').innerText = `$${subtotal.toFixed(2)}`;
+            document.getElementById('checkout-shipping').innerText = `$${shipping.toFixed(2)}`;
+            document.getElementById('checkout-total').innerText = `$${total.toFixed(2)}`;
+        }
+
+        /**
+         * Render Thank You Page
+         */
+        function renderThankYou(orderId) {
+            document.getElementById('order-number').innerText = orderId;
+            // Re-create lucide icon just in case
+            lucide.createIcons();
+        }
+
+
+        // --- CART LOGIC ---
+
+        /**
+         * Handle Add to Cart Click
+         */
+        function handleAddToCart(productId) {
+            const size = document.querySelector('input[name="size"]:checked');
+            if (!size) {
+                showAlert(translations[currentLang].selectSize);
+                return;
+            }
+
+            addToCart(productId, size.value);
+
+            // Show confirmation
+            showAlert(translations[currentLang].addedToCart);
+
+            // Optional: Disable button briefly
+            const btn = document.getElementById('add-to-cart-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span data-i18n="addedToCart">${translations[currentLang].addedToCart}</span>`;
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                // Uncheck radio
+                const checkedRadio = document.querySelector('input[name="size"]:checked');
+                if (checkedRadio) checkedRadio.checked = false;
+            }, 2000);
+        }
+
+        /**
+         * Add to Cart
+         */
+        function addToCart(productId, size) {
+            // Create a unique ID for this specific item (product + size)
+            const cartItemId = `${productId}_${size}`;
+
+            const existingItem = cart.find(item => item.cartItemId === cartItemId);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    id: productId,
+                    size: size,
+                    quantity: 1,
+                    cartItemId: cartItemId
+                });
+            }
+
+            updateCartCount();
+        }
+
+        /**
+         * Remove From Cart
+         */
+        function removeFromCart(cartItemId) {
+            cart = cart.filter(item => item.cartItemId !== cartItemId);
+            renderCart();
+            updateCartCount();
+        }
+
+        /**
+         * Update Cart Count Badge
+         */
+        function updateCartCount() {
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cart-count').innerText = count;
+        }
+
+        /**
+         * Update Cart Totals
+         */
+        function updateCartTotals() {
+            const subtotal = cart.reduce((total, item) => {
+                const product = db.find(p => p.id === item.id);
+                return total + (product.price * item.quantity);
+            }, 0);
+
+            const shipping = (cart.length > 0) ? 2.00 : 0.00; // Flat $2 shipping
+            const total = subtotal + shipping;
+
+            // Ensure elements exist before setting
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const shippingEl = document.getElementById('cart-shipping');
+            const totalEl = document.getElementById('cart-total');
+
+            if (subtotalEl) subtotalEl.innerText = `$${subtotal.toFixed(2)}`;
+            if (shippingEl) shippingEl.innerText = `$${shipping.toFixed(2)}`;
+            if (totalEl) totalEl.innerText = `$${total.toFixed(2)}`;
+        }
+
+        /**
+         * Place Order (Simulated)
+         */
+        function placeOrder(event) {
+            event.preventDefault(); // Stop form from submitting
+
+            // --- 1. GATHER FORM DATA ---
+            const name = document.getElementById('checkout-name').value;
+            const phone = document.getElementById('checkout-phone').value;
+            const address = document.getElementById('checkout-address').value;
+            const sangkat = document.getElementById('checkout-sangkat').value;
+            const khan = document.getElementById('checkout-khan').value;
+            const city = document.getElementById('checkout-city').value;
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+            // This was missing, a check for all fields
+            if (!name || !phone || !address || !sangkat || !khan || !city) {
+                showAlert(translations[currentLang].checkoutFillFields || "Please fill in all address fields.");
+                return false;
+            }
+
+            // --- 2. GATHER CART & TOTALS ---
+            let orderItems = "";
+            let subtotal = 0;
+            let totalItems = 0; // Initialize total items count
+            cart.forEach(item => {
+                const product = db.find(p => p.id === item.id);
+                const itemTotal = product.price * item.quantity;
+                subtotal += itemTotal;
+                totalItems += item.quantity; // Add item quantity to total items
+                orderItems += `\n- ${product.name} (${product.code} | Size: ${item.size}) x ${item.quantity} = $${itemTotal.toFixed(2)}`;
+            });
+
+            const shipping = (cart.length > 0) ? 2.00 : 0.00;
+            const total = subtotal + shipping;
+            const fakeOrderId = `RKH-${Math.floor(Math.random() * 90000) + 10000}`;
+
+            // --- 3. CREATE TELEGRAM MESSAGE ---
+            const orderMessage = `
+                🚨 NEW ORDER: ${fakeOrderId} 🚨
+                ----------------------------------------
+                👤 CUSTOMER:
+                Name: ${name}
+                Phone: ${phone}
+                Address: ${address}, ${sangkat}, ${khan}, ${city}
+                ----------------------------------------
+                🛒 ITEMS:
+                ${orderItems}
+                ----------------------------------------
+                💰 TOTALS:
+                Total Items: ${totalItems}
+                Subtotal: $${subtotal.toFixed(2)}
+                Shipping: $${shipping.toFixed(2)}
+                TOTAL: $${total.toFixed(2)}
+                ----------------------------------------
+                💳 PAYMENT: ${paymentMethod.toUpperCase()}
+            `;
+
+            // --- 4. SEND TO TELEGRAM ---
+            sendOrderToTelegram(orderMessage);
+
+            // --- 5. SIMULATE SUCCESS (as before) ---
+            // Clear cart
+            cart = [];
+            updateCartCount();
+
+            // Navigate to thank you page
+            navigate('thank-you', null, fakeOrderId);
+
+            // Reset checkout form
+            document.getElementById('checkout-form').reset();
+
+            return false;
+        }
+
+        /**
+         * NEW FUNCTION to send order to Telegram
+         */
+        function sendOrderToTelegram(orderMessage) {
+            var settings = {
+                "async": true,
+                "crossDomain": true,
+                "url": "https://api.telegram.org/bot" + telegram_bot_id + "/sendMessage",
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json",
+                    "cache-control": "no-cache"
+                },
+                "data": JSON.stringify({
+                    "chat_id": chat_id,
+                    "text": orderMessage
+                })
+            };
+
+            $.ajax(settings).done(function(response) {
+                console.log("Order notification sent:", response);
+            }).fail(function(error) {
+                console.error("Telegram API error (order):", error);
+                // Don't alert the user, just log it. The order is placed anyway.
+            });
+        }
+
+
+        // --- TELEGRAM SENDER (for Contact Form) ---
+        var u_name, email, message;
+        var ready = function() {
+            u_name = document.getElementById("name").value;
+            email = document.getElementById("email").value;
+            message = document.getElementById("message").value;
+            message = "Name: " + u_name + "\nEmail: " + email + "\nMessage: " + message;
+        };
+        var sender = function(event) {
+            event.preventDefault(); // Prevent default form submission
+            ready();
+            var settings = {
+                "async": true,
+                "crossDomain": true,
+                "url": "https://api.telegram.org/bot" + telegram_bot_id + "/sendMessage",
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json",
+                    "cache-control": "no-cache"
+                },
+                "data": JSON.stringify({
+                    "chat_id": chat_id,
+                    "text": message
+                })
+            };
+            $.ajax(settings).done(function(response) {
+                console.log(response);
+                // Show success alert
+                showAlert(translations[currentLang].contactSuccess);
+                // Clear the form
+                document.getElementById("name").value = "";
+                document.getElementById("email").value = "";
+                document.getElementById("message").value = "";
+            }).fail(function(error) {
+                console.error("Telegram API error:", error);
+                showAlert("Error sending message. Please try again."); // Simple error
+            });
+
+            return false; // Prevent default form submission
+        };
+
+
+        // --- EVENT LISTENERS ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Lucide Icons *after* DOM is ready
+            lucide.createIcons();
+
+            // Mobile Menu Toggle
+            document.getElementById('mobile-menu-button').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+
+            // Language Switcher
+            document.getElementById('lang-switcher').addEventListener('click', () => {
+                const newLang = currentLang === 'en' ? 'km' : 'en';
+                changeLanguage(newLang);
+            });
+
+            // --- NEW: Theme Toggle ---
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+            // --- NEW: Set initial theme icon
+            const initialTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            setTheme(initialTheme);
+
+            // Admin: Product Image Preview
+            const adminImageInput = document.getElementById('admin-image');
+            if (adminImageInput) {
+                adminImageInput.addEventListener('change', (event) => {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const preview = document.getElementById('admin-image-preview');
+                        preview.src = URL.createObjectURL(file);
+                        preview.classList.remove('hidden');
+                    }
+                });
+            }
+
+            // Admin: Cover Image Preview
+            const adminCoverInput = document.getElementById('admin-cover-image');
+            if (adminCoverInput) {
+                adminCoverInput.addEventListener('change', (event) => {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const preview = document.getElementById('admin-cover-preview');
+                        preview.src = URL.createObjectURL(file);
+                        preview.classList.remove('hidden');
+                    }
+                });
+            }
+
+            // Initial Product Load
+            loadProducts();
+
+            // Initial Cover Image Load
+            loadCoverImage();
+
+            // Set initial language
+            changeLanguage(currentLang);
+        });
+    </script>
+</body>
+
+</html>
